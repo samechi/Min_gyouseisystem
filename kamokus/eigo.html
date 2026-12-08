@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第5科目：英語 - 一般教養 学力試験</title>
+  <style>
+    body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; background: #f0f4f8; color: #333; margin: 0; padding: 0; }
+    header { background: #7c3aed; color: #fff; padding: 20px; text-align: center; }
+    .progress { background: #5b21b6; color: #ddd6fe; padding: 8px; text-align: center; font-size: 13px; font-weight: bold; }
+    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .section-label { background: #ede9fe; color: #5b21b6; padding: 10px 15px; border-radius: 5px; font-weight: bold; margin: 25px 0 15px; border-left: 5px solid #7c3aed; }
+    .q-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .q-title { font-weight: bold; margin-bottom: 12px; line-height: 1.5; }
+    .options label { display: block; margin: 6px 0; padding: 9px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; cursor: pointer; }
+    .options label:hover { background: #f1f5f9; }
+    .next-btn { display: block; width: 100%; background: #7c3aed; color: #fff; border: none; padding: 16px; font-size: 17px; font-weight: bold; border-radius: 6px; cursor: pointer; margin: 30px 0; }
+    .next-btn:hover { background: #6d28d9; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>第5科目：英語（全20問・160点満点）</h1>
+</header>
+<div class="progress">進捗：5 / 6科目（国語 → 数学 → 理科 → 社会 → 英語 → 情報処理Ⅰ）</div>
+
+<div class="container">
+  <div id="quiz-container"></div>
+  <button type="button" class="next-btn" onclick="submitSubject()">解答を確定して最終科目（情報処理Ⅰ）へ進む →</button>
+</div>
+
+<script src="exam-common.js"></script>
+<script>
+const eigoQuestions = [
+  { q: "I am looking forward to (  ) you again next month.", opts: ["see", "saw", "seeing", "seen"], ans: 3, exp: "look forward to ～ing の to は前置詞なので動名詞が続く。" },
+  { q: "If it (  ) tomorrow, we will cancel the picnic.", opts: ["will rain", "rains", "rained", "raining"], ans: 2, exp: "時・条件を表す副詞節の中では未来のことも現在形を使う。" },
+  { q: "The meeting was <u>called off</u> due to the heavy snow.（下線部と近い意味の語はどれか）", opts: ["canceled", "postponed", "held", "extended"], ans: 1, exp: "call off ＝ cancel（中止する）。延期するは put off。" },
+  { q: "This is the company (  ) my father has worked for twenty years.", opts: ["which", "who", "whose", "where"], ans: 4, exp: "後ろが完全な文（in which の働き）なので関係副詞 where。" },
+  { q: "英単語「efficient」の意味として最も適切なものはどれか。", opts: ["十分な", "効率的な", "古代の", "自信のある"], ans: 2, exp: "efficient は「効率的な、有能な」。十分なは sufficient。" },
+  { q: "She has lived in Sapporo (  ) she was ten years old.", opts: ["for", "during", "since", "from"], ans: 3, exp: "現在完了形とともに「～以来ずっと」を表す接続詞 since。" },
+  { q: "Would you mind (  ) the window? It is a little cold in here.", opts: ["close", "to close", "closing", "closed"], ans: 3, exp: "mind は目的語に動名詞（-ing）のみをとる動詞。" },
+  { q: "Neither Ken nor his brothers (  ) at home yesterday.", opts: ["was", "were", "is", "are"], ans: 2, exp: "Neither A nor B では動詞は近い方の B（his brothers＝複数）に一致する。" },
+  { q: "I had my bicycle (  ) at the shop near the station.", opts: ["repair", "repairing", "repaired", "to repair"], ans: 3, exp: "have + 物 + 過去分詞で「～を（人に）…してもらう」。" },
+  { q: "The train had already left when I (  ) at the station.", opts: ["arrive", "arrived", "have arrived", "will arrive"], ans: 2, exp: "過去のある時点（arrived）より前に出発していたので過去完了＋過去形。" },
+  { q: "Please <u>take care of</u> my dog while I am away.（下線部と近い意味の語はどれか）", opts: ["look for", "look after", "look into", "look up"], ans: 2, exp: "take care of ＝ look after（～の世話をする）。" },
+  { q: "It is important (  ) us to learn foreign languages.", opts: ["of", "for", "to", "with"], ans: 2, exp: "It is + 形容詞 + for 人 + to do の構文。" },
+  { q: "英単語「contribute」の主な意味として適切なものはどれか。", opts: ["分配する", "貢献する・寄付する", "反対する", "強調する"], ans: 2, exp: "contribute to ～ で「～に貢献する」。" },
+  { q: "He speaks English much (  ) than I do.", opts: ["well", "better", "best", "good"], ans: 2, exp: "than があるので比較級 better（much は比較級の強調）。" },
+  { q: "I didn't know (  ) to say at that moment.", opts: ["what", "which", "how", "where"], ans: 1, exp: "what to say（何を言うべきか）。say の目的語になる疑問詞 what が必要。" },
+  { q: "This book is worth (  ) twice.", opts: ["read", "to read", "reading", "reads"], ans: 3, exp: "be worth ～ing（～する価値がある）。" },
+  { q: "He was too tired (  ) walk any further.", opts: ["so", "that", "to", "for"], ans: 3, exp: "too ～ to do（あまりに～なので…できない）。" },
+  { q: "A: Thank you very much for your help. / B: (  )", opts: ["Not at all.", "Never mind.", "I'm sorry.", "That's right."], ans: 1, exp: "感謝に対する返答として「どういたしまして（Not at all.）」が適切。" },
+  { q: "The bridge (  ) next year will connect the two islands.", opts: ["built", "building", "to be built", "was built"], ans: 3, exp: "next year（来年）建設される予定なので未来の受動を表す不定詞 to be built。" },
+  { q: "英単語「postpone」の意味として最も適切なものはどれか。", opts: ["中止する", "延期する", "提案する", "維持する"], ans: 2, exp: "postpone（＝ put off）は「～を延期する」。" }
+];
+
+const examData = JSON.parse(localStorage.getItem('generalExam1000') || '{"selections":{},"scores":{},"details":{}}');
+const container = document.getElementById('quiz-container');
+let html = `<div class="section-label">【英語問題】（問86〜問105・全20問・各8点）</div>`;
+eigoQuestions.forEach((item, idx) => {
+  html += `<div class="q-box">
+    <div class="q-title">問${idx + 86}（英語${idx + 1}）：${item.q}</div>
+    <div class="options">
+      ${item.opts.map((opt, i) => `<label><input type="radio" name="q${idx}" value="${i + 1}"> ${i + 1}. ${opt}</label>`).join('')}
+    </div>
+  </div>`;
+});
+container.innerHTML = html;
+
+function submitSubject() {
+  let score = 0;
+  const records = [];
+  eigoQuestions.forEach((item, idx) => {
+    const checked = document.querySelector(`input[name="q${idx}"]:checked`);
+    const userVal = checked ? Number(checked.value) : 0;
+    const isCorrect = (userVal === item.ans);
+    if (isCorrect) score += 8;
+    records.push({
+      qnum: idx + 86,
+      title: item.q.replace(/<[^>]*>/g, ''),
+      userStr: userVal ? `${userVal}. ${item.opts[userVal - 1]}` : '未解答',
+      ansStr: `${item.ans}. ${item.opts[item.ans - 1]}`,
+      isCorrect,
+      exp: item.exp
+    });
+  });
+
+  examData.scores.eigo = score;
+  examData.details.eigo = { name: '英語', max: 160, score, records };
+  localStorage.setItem('generalExam1000', JSON.stringify(examData));
+  location.href = 'joho.html';
+}
+</script>
+</body>
+</html>

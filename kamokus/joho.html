@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第6科目：情報処理Ⅰ - 一般教養 学力試験</title>
+  <style>
+    body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; background: #f0f4f8; color: #333; margin: 0; padding: 0; }
+    header { background: #0891b2; color: #fff; padding: 20px; text-align: center; }
+    .progress { background: #155e75; color: #cffafe; padding: 8px; text-align: center; font-size: 13px; font-weight: bold; }
+    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .section-label { background: #cffafe; color: #155e75; padding: 10px 15px; border-radius: 5px; font-weight: bold; margin: 25px 0 15px; border-left: 5px solid #0891b2; }
+    .q-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .q-title { font-weight: bold; margin-bottom: 12px; line-height: 1.5; }
+    .options label { display: block; margin: 6px 0; padding: 9px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; cursor: pointer; }
+    .options label:hover { background: #f1f5f9; }
+    .finish-btn { display: block; width: 100%; background: #0891b2; color: #fff; border: none; padding: 16px; font-size: 17px; font-weight: bold; border-radius: 6px; cursor: pointer; margin: 30px 0; }
+    .finish-btn:hover { background: #0e7490; }
+
+    /* 総合結果画面 */
+    #final-result { display: none; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .total-banner { text-align: center; background: #0f172a; color: #fff; padding: 30px 20px; border-radius: 8px; margin-bottom: 25px; }
+    .total-banner .score-num { font-size: 46px; font-weight: bold; color: #38bdf8; margin-top: 8px; }
+    .rank-badge { display: inline-block; margin-top: 10px; padding: 6px 18px; border-radius: 20px; background: #1e293b; border: 1px solid #38bdf8; color: #e0f2fe; font-weight: bold; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 15px; }
+    th, td { border: 1px solid #cbd5e1; padding: 12px; text-align: center; }
+    th { background: #f1f5f9; }
+    .filter-bar { margin: 20px 0; text-align: right; }
+    .filter-bar button { padding: 8px 14px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 5px; cursor: pointer; font-weight: bold; margin-left: 6px; }
+    .filter-bar button.active { background: #0f172a; color: #fff; }
+    .review-item { border-left: 4px solid #cbd5e1; padding: 12px 15px; margin-bottom: 12px; background: #f8fafc; font-size: 14px; border-radius: 4px; }
+    .review-item.ok { border-left-color: #16a34a; background: #f0fdf4; }
+    .review-item.ng { border-left-color: #dc2626; background: #fef2f2; }
+    .top-link { display: inline-block; background: #334155; color: #fff; text-decoration: none; padding: 14px 28px; border-radius: 6px; font-weight: bold; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>第6科目：情報処理Ⅰ（全20問・160点満点）</h1>
+</header>
+<div class="progress">進捗：6 / 6科目（最終科目：情報処理Ⅰ）</div>
+
+<div class="container">
+  <div id="exam-area">
+    <div id="quiz-container"></div>
+    <button type="button" class="finish-btn" onclick="finishExam()">全試験を終了して総合採点結果（1000点満点）を見る</button>
+  </div>
+
+  <!-- 全125問 総合結果表示エリア -->
+  <div id="final-result">
+    <div class="total-banner">
+      <div>一般教養 総合学力試験 結果（全125問）</div>
+      <div class="score-num" id="total-score-display">0 / 1000 点</div>
+      <div class="rank-badge" id="rank-display">判定：-</div>
+    </div>
+
+    <h3>科目別得点内訳</h3>
+    <table id="score-table">
+      <thead>
+        <tr><th>受験順</th><th>科目（選択分野）</th><th>正解数</th><th>得点 / 配点</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="filter-bar">
+      <span>表示切替：</span>
+      <button id="btn-all" class="active" onclick="filterReview('all')">全125問を表示</button>
+      <button id="btn-ng" onclick="filterReview('ng')">不正解のみ表示</button>
+    </div>
+
+    <h3>解答・解説一覧</h3>
+    <div id="review-list"></div>
+
+    <div style="text-align:center;">
+      <a href="../index.html" class="top-link">TOP画面へ戻って再受験する</a>
+    </div>
+  </div>
+</div>
+
+<script src="exam-common.js"></script>
+<script>
+const johoQuestions = [
+  { q: "2進数「10110」を10進数に変換した値として正しいものはどれか。", opts: ["18", "20", "22", "26"], ans: 3, exp: "16 + 0 + 4 + 2 + 0 = 22。" },
+  { q: "コンピュータ内のデータを勝手に暗号化し、復元と引き換えに金銭（身代金）を要求する不正プログラムはどれか。", opts: ["スパイウェア", "ランサムウェア", "アドウェア", "キーロガー"], ans: 2, exp: "身代金要求型ウイルスはランサムウェア。" },
+  { q: "情報セキュリティの3大要素（CIA）に含まれるものは「機密性」「完全性」とあと1つは何か。", opts: ["可用性", "追跡性", "信頼性", "柔軟性"], ans: 1, exp: "機密性（Confidentiality）・完全性（Integrity）・可用性（Availability）。" },
+  { q: "Webサイトの通信を暗号化し、盗聴や改ざんを防ぐプロトコル（URLが https:// で始まる）はどれか。", opts: ["FTP", "SMTP", "TLS（SSL）", "DHCP"], ans: 3, exp: "HTTP over TLS（HTTPS）により通信経路を暗号化する。" },
+  { q: "1バイト（Byte）は何ビット（bit）で構成されるか。", opts: ["4ビット", "8ビット", "16ビット", "32ビット"], ans: 2, exp: "1バイト ＝ 8ビット（256通りの情報を表現可能）。" },
+  { q: "IPv4におけるIPアドレスのビット長として正しいものはどれか。", opts: ["16ビット", "32ビット", "64ビット", "128ビット"], ans: 2, exp: "IPv4は32ビット（8ビット×4組）、IPv6は128ビット。" },
+  { q: "金融機関や有名企業を装ったメールを送り、偽サイトへ誘導してIDやパスワードを盗み取る手口は何か。", opts: ["フィッシング", "DDoS攻撃", "ブルートフォース攻撃", "SQLインジェクション"], ans: 1, exp: "偽サイトに誘導して個人情報を搾取する手法はフィッシング詐欺。" },
+  { q: "データを一時的に記憶する装置で、電源を切ると記憶内容が消える（揮発性）主記憶装置はどれか。", opts: ["SSD", "HDD", "RAM（DRAM）", "ROM"], ans: 3, exp: "メインメモリとして使われるRAMは電源断でデータが消える揮発性メモリ。" },
+  { q: "ドメイン名（例：example.com）とIPアドレスを相互に変換するインターネット上の仕組みはどれか。", opts: ["DNS", "DHCP", "NAT", "VPN"], ans: 1, exp: "DNS（Domain Name System）が名前解決を行う。" },
+  { q: "公開鍵暗号方式において、送信者が受信者宛てのデータを暗号化する際に使用する鍵はどれか。", opts: ["送信者の秘密鍵", "送信者の公開鍵", "受信者の公開鍵", "受信者の秘密鍵"], ans: 3, exp: "受信者の公開鍵で暗号化し、受信者本人の秘密鍵でのみ復号できる。" },
+  { q: "先に入れたデータを先に取り出す（FIFO：First-In First-Out）データ構造はどれか。", opts: ["スタック", "キュー（待ち行列）", "木構造", "ハッシュテーブル"], ans: 2, exp: "先入れ先出しはキュー、後入れ先出し（LIFO）はスタック。" },
+  { q: "著作権法において、プログラムのソースコードや文書などの著作物は創作した時点で権利が発生する原則を何というか。", opts: ["登録主義", "無方式主義", "先願主義", "審査主義"], ans: 2, exp: "申請や登録の手続きを不要とする無方式主義が採られている。" },
+  { q: "外部ネットワークからの不正アクセスを防ぐため、通信の通過を許可・遮断する防御システムはどれか。", opts: ["ファイアウォール", "ルータ", "リピータ", "ハブ"], ans: 1, exp: "ファイアウォールがパケットフィルタリング等で不正通信を遮断する。" },
+  { q: "複数のコンピュータやサーバーから特定のサーバーへ同時に大量のアクセスを送りつけ、サービスを停止させる攻撃はどれか。", opts: ["DDoS攻撃", "クロスサイトスクリプティング", "ソーシャルエンジニアリング", "ゼロデイ攻撃"], ans: 1, exp: "分散型サービス妨害攻撃（DDoS攻撃）。" },
+  { q: "リレーショナルデータベースにおいて、テーブル内の各行（レコード）を一意に識別するために設定する項目は何か。", opts: ["外部キー", "主キー（プライマリキー）", "インデックス", "ビュー"], ans: 2, exp: "重複やNULLを許さず一意に特定する列を主キーという。" },
+  { q: "2つの入力が「両方とも1（真）のときだけ1（真）」を出力する論理演算はどれか。", opts: ["OR（論理和）", "AND（論理積）", "NOT（否定）", "XOR（排他的論理和）"], ans: 2, exp: "両方真のときのみ真となるのは論理積（AND）。" },
+  { q: "ログイン時にパスワードに加えて、スマートフォンへのSMS認証コードなど異なる2つの要素で本人確認を行う仕組みは何か。", opts: ["シングルサインオン", "二要素認証（多要素認証）", "生体認証のみ", "アクセス制御"], ans: 2, exp: "知識情報・所持情報・生体情報の2つ以上を組み合わせる二要素認証。" },
+  { q: "SNSなどで、ある人物の個人情報を特定してインターネット上にさらす行為や、誤った情報が急速に拡散する現象に関連するリテラシー用語で、デジタル上に残る活動記録を何というか。", opts: ["デジタルフットプリント", "デジタルデバイド", "デジタルサイネージ", "デジタルツイン"], ans: 1, exp: "インターネット上に残された行動履歴・足跡をデジタルフットプリントという。" },
+  { q: "ソフトウェアの不具合（バグ）やセキュリティ上の欠陥（脆弱性）を修正するために提供されるプログラムは何か。", opts: ["パッチ（修正プログラム）", "ドライバ", "ファームウェア", "ベンチマーク"], ans: 1, exp: "セキュリティパッチを適用して脆弱性を解消する。" },
+  { q: "AI（人工知能）の機械学習において、大量のデータから特徴量を自動的に抽出し学習する多層ニューラルネットワークを用いた手法はどれか。", opts: ["ディープラーニング（深層学習）", "強化学習のみ", "エキスパートシステム", "OCR"], ans: 1, exp: "多層ニューラルネットワークを用いる手法がディープラーニング。" }
+];
+
+const examData = JSON.parse(localStorage.getItem('generalExam1000') || '{"selections":{},"scores":{},"details":{}}');
+const container = document.getElementById('quiz-container');
+let html = `<div class="section-label">【情報処理Ⅰ問題】（問106〜問125・全20問・各8点）</div>`;
+johoQuestions.forEach((item, idx) => {
+  html += `<div class="q-box">
+    <div class="q-title">問${idx + 106}（情報${idx + 1}）：${item.q}</div>
+    <div class="options">
+      ${item.opts.map((opt, i) => `<label><input type="radio" name="q${idx}" value="${i + 1}"> ${i + 1}. ${opt}</label>`).join('')}
+    </div>
+  </div>`;
+});
+container.innerHTML = html;
+
+function finishExam() {
+  let score = 0;
+  const records = [];
+  johoQuestions.forEach((item, idx) => {
+    const checked = document.querySelector(`input[name="q${idx}"]:checked`);
+    const userVal = checked ? Number(checked.value) : 0;
+    const isCorrect = (userVal === item.ans);
+    if (isCorrect) score += 8;
+    records.push({
+      qnum: idx + 106,
+      title: item.q,
+      userStr: userVal ? `${userVal}. ${item.opts[userVal - 1]}` : '未解答',
+      ansStr: `${item.ans}. ${item.opts[item.ans - 1]}`,
+      isCorrect,
+      exp: item.exp
+    });
+  });
+
+  examData.scores.joho = score;
+  examData.details.joho = { name: '情報処理Ⅰ', max: 160, score, records };
+  localStorage.setItem('generalExam1000', JSON.stringify(examData));
+
+  window.location.href = 'result.html';
+}
+
+function renderFinalResult() {
+  document.getElementById('exam-area').style.display = 'none';
+  document.getElementById('final-result').style.display = 'block';
+
+  const order = ['kokugo', 'suugaku', 'rika', 'syakai', 'eigo', 'joho'];
+  let totalScore = 0;
+  let totalCorrect = 0;
+  let totalQuestions = 0;
+  const tbody = document.querySelector('#score-table tbody');
+  const reviewList = document.getElementById('review-list');
+  tbody.innerHTML = '';
+  reviewList.innerHTML = '';
+
+  order.forEach((key, idx) => {
+    const d = examData.details[key];
+    if (!d) return;
+    const correctCount = d.records.filter(r => r.isCorrect).length;
+    totalScore += d.score;
+    totalCorrect += correctCount;
+    totalQuestions += d.records.length;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>第${idx + 1}科目</td><td>${d.name}</td><td>${correctCount} / ${d.records.length} 問</td><td><strong>${d.score} 点</strong> / ${d.max} 点</td>`;
+    tbody.appendChild(tr);
+
+    const subHeader = document.createElement('h4');
+    subHeader.className = 'sub-header';
+    subHeader.textContent = `■ ${d.name}（${d.score} / ${d.max}点）`;
+    subHeader.style.margin = '24px 0 10px';
+    reviewList.appendChild(subHeader);
+
+    d.records.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'review-item ' + (r.isCorrect ? 'ok' : 'ng');
+      div.innerHTML = `
+        <div><strong>${r.isCorrect ? '【正解 +8点】' : '【不正解 0点】'} 問${r.qnum}：</strong>${r.title}</div>
+        <div style="margin-top:5px;">あなたの解答：<strong>${r.userStr}</strong> ／ 正解：<strong>${r.ansStr}</strong></div>
+        <div style="margin-top:4px; color:#475569;">解説：${r.exp}</div>
+      `;
+      reviewList.appendChild(div);
+    });
+  });
+
+  const sumTr = document.createElement('tr');
+  sumTr.style.background = '#f8fafc';
+  sumTr.innerHTML = `<th colspan="2">総合計</th><th>${totalCorrect} / ${totalQuestions} 問</th><th>${totalScore} / 1000 点</th>`;
+  tbody.appendChild(sumTr);
+
+  document.getElementById('total-score-display').textContent = `${totalScore} / 1000 点`;
+  let rank = 'D（要復習）';
+  if (totalScore >= 900) rank = 'S（極めて優秀）';
+  else if (totalScore >= 800) rank = 'A（優秀）';
+  else if (totalScore >= 650) rank = 'B（合格水準）';
+  else if (totalScore >= 500) rank = 'C（基礎習得レベル）';
+  document.getElementById('rank-display').textContent = `総合評価：${rank}`;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function filterReview(mode) {
+  document.getElementById('btn-all').classList.toggle('active', mode === 'all');
+  document.getElementById('btn-ng').classList.toggle('active', mode === 'ng');
+  document.querySelectorAll('.review-item.ok').forEach(el => {
+    el.style.display = (mode === 'ng') ? 'none' : 'block';
+  });
+}
+</script>
+</body>
+</html>

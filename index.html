@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一般教養 総合学力試験（1000点満点） - TOP</title>
+  <style>
+    body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; background: #f0f4f8; color: #333; margin: 0; padding: 0; }
+    header { background: #0f172a; color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 8px 0 0; color: #94a3b8; font-size: 14px; }
+    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .box { background: #fff; padding: 25px 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 25px; }
+    h2 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    th { background: #f8fafc; }
+    .num { text-align: right; }
+    .select-group { margin: 18px 0; }
+    .select-group label.title { display: block; font-weight: bold; margin-bottom: 8px; color: #0f172a; }
+    .radio-row label { display: inline-block; margin: 4px 12px 4px 0; cursor: pointer; background: #f8fafc; padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 5px; }
+    .radio-row label:hover { background: #e2e8f0; }
+    .start-btn { display: block; width: 100%; background: #2563eb; color: #fff; border: none; padding: 16px; font-size: 18px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 25px; }
+    .start-btn:hover { background: #1d4ed8; }
+    .name-input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 16px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>一般教養 総合学力試験（全125問・1000点満点）</h1>
+  <p>6科目連続受験システム（国語 → 数学 → 理科 → 社会 → 英語 → 情報処理Ⅰ）</p>
+</header>
+
+<div class="container">
+  <div class="box">
+    <h2>1. 試験概要・配点一覧（各科目20問以上・1問8点）</h2>
+    <p style="font-size:14px; line-height:1.6;">本試験は全6科目・合計125問（1問8点・1000点満点）で構成されています。指定された順番で全科目を連続受験し、最終科目（情報処理Ⅰ）の終了後に1000点満点の総合得点と全問解説が表示されます。</p>
+    <table>
+      <tr><th>受験順</th><th>科目名</th><th>出題構成</th><th class="num">問題数</th><th class="num">配点</th></tr>
+      <tr><td>第1科目</td><td>国語</td><td>共通（12問）＋ 選択文学（10問）</td><td class="num">22問</td><td class="num">176点</td></tr>
+      <tr><td>第2科目</td><td>数学</td><td>一般教養数学（20問）</td><td class="num">20問</td><td class="num">160点</td></tr>
+      <tr><td>第3科目</td><td>理科</td><td>共通（12問）＋ 選択理科（10問）</td><td class="num">22問</td><td class="num">176点</td></tr>
+      <tr><td>第4科目</td><td>社会</td><td>共通（11問）＋ 選択社会（10問）</td><td class="num">21問</td><td class="num">168点</td></tr>
+      <tr><td>第5科目</td><td>英語</td><td>文法・語彙・イディオム・読解（20問）</td><td class="num">20問</td><td class="num">160点</td></tr>
+      <tr><td>第6科目</td><td>情報処理Ⅰ</td><td>IT基礎・ネットワーク・セキュリティ（20問）</td><td class="num">20問</td><td class="num">160点</td></tr>
+      <tr><th colspan="3">合計</th><th class="num">125問</th><th class="num">1000点</th></tr>
+    </table>
+  </div>
+
+  <div class="box">
+    <h2>2. 選択科目の指定</h2>
+    <p style="font-size:14px; color:#475569;">受験する選択分野をそれぞれ1つずつ選んで「試験を開始する」を押してください。</p>
+
+    <div class="select-group">
+      <label class="title" for="candidate-name">受験者名</label>
+      <input id="candidate-name" class="name-input" type="text" maxlength="50" placeholder="氏名を入力してください">
+    </div>
+
+    <div class="select-group">
+      <label class="title">【国語】選択分野（10問・80点分）</label>
+      <div class="radio-row">
+        <label><input type="radio" name="sel_kokugo" value="koten" checked> 古典文学</label>
+        <label><input type="radio" name="sel_kokugo" value="gendai"> 現代文学</label>
+      </div>
+    </div>
+
+    <div class="select-group">
+      <label class="title">【理科】選択分野（10問・80点分）</label>
+      <div class="radio-row">
+        <label><input type="radio" name="sel_rika" value="seibutsu" checked> 生物</label>
+        <label><input type="radio" name="sel_rika" value="butsuri"> 物理</label>
+      </div>
+    </div>
+
+    <div class="select-group">
+      <label class="title">【社会】選択分野（10問・80点分）</label>
+      <div class="radio-row">
+        <label><input type="radio" name="sel_syakai" value="nihonshi" checked> 日本史</label>
+        <label><input type="radio" name="sel_syakai" value="seikei"> 政治経済</label>
+        <label><input type="radio" name="sel_syakai" value="sekaishi"> 世界史</label>
+        <label><input type="radio" name="sel_syakai" value="chiri"> 地理</label>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="startExam()">第1科目（国語）から試験を開始する</button>
+  </div>
+</div>
+
+<script src="kamokus/exam-common.js"></script>
+<script>
+function startExam() {
+  const candidateName = document.getElementById('candidate-name').value.trim();
+  if (!candidateName) {
+    alert('受験者名を入力してください。');
+    document.getElementById('candidate-name').focus();
+    return;
+  }
+
+  const kokugo = document.querySelector('input[name="sel_kokugo"]:checked').value;
+  const rika = document.querySelector('input[name="sel_rika"]:checked').value;
+  const syakai = document.querySelector('input[name="sel_syakai"]:checked').value;
+
+  const examData = {
+    selections: { kokugo, rika, syakai },
+    scores: {},
+    details: {}
+  };
+  localStorage.setItem('generalExam1000', JSON.stringify(examData));
+  ExamSession.start(candidateName);
+  location.href = 'kamokus/kokugo.html';
+}
+</script>
+</body>
+</html>

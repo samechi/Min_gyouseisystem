@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第2科目：数学 - 一般教養 学力試験</title>
+  <style>
+    body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; background: #f0f4f8; color: #333; margin: 0; padding: 0; }
+    header { background: #2563eb; color: #fff; padding: 20px; text-align: center; }
+    .progress { background: #1e40af; color: #bfdbfe; padding: 8px; text-align: center; font-size: 13px; font-weight: bold; }
+    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .section-label { background: #dbeafe; color: #1e40af; padding: 10px 15px; border-radius: 5px; font-weight: bold; margin: 25px 0 15px; border-left: 5px solid #2563eb; }
+    .q-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .q-title { font-weight: bold; margin-bottom: 12px; line-height: 1.5; }
+    .options label { display: block; margin: 6px 0; padding: 9px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; cursor: pointer; }
+    .options label:hover { background: #f1f5f9; }
+    .next-btn { display: block; width: 100%; background: #2563eb; color: #fff; border: none; padding: 16px; font-size: 17px; font-weight: bold; border-radius: 6px; cursor: pointer; margin: 30px 0; }
+    .next-btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>第2科目：数学（全20問・160点満点）</h1>
+</header>
+<div class="progress">進捗：2 / 6科目（国語 → 数学 → 理科 → 社会 → 英語 → 情報処理Ⅰ）</div>
+
+<div class="container">
+  <div id="quiz-container"></div>
+  <button type="button" class="next-btn" onclick="submitSubject()">解答を確定して次の科目（理科）へ進む →</button>
+</div>
+
+<script src="exam-common.js"></script>
+<script>
+const mathQuestions = [
+  { q: "原価2,000円の商品に3割の利益を見込んで定価をつけたが、定価の2割引きで売った。利益はいくらか。", opts: ["40円", "60円", "80円", "100円"], ans: 3, exp: "2000×1.3×0.8 = 2080円。利益は80円。" },
+  { q: "大小2つのサイコロを同時に投げるとき、出る目の和が8になる確率はいくらか。", opts: ["1/9", "5/36", "1/6", "7/36"], ans: 2, exp: "(2,6)(3,5)(4,4)(5,3)(6,2)の5通りなので 5/36。" },
+  { q: "2次方程式 x² - 5x - 14 = 0 の解として正しいものはどれか。", opts: ["x = -2, 7", "x = 2, -7", "x = -2, -7", "x = 2, 7"], ans: 1, exp: "(x+2)(x-7)=0 より x = -2, 7。" },
+  { q: "時速60kmで走る列車が、長さ300mの鉄橋を渡り始めてから渡り終えるまでに27秒かかった。列車の長さは何mか。", opts: ["100m", "120m", "140m", "150m"], ans: 4, exp: "秒速(50/3)m × 27秒 = 450m。450 - 300 = 150m。" },
+  { q: "5人のテストの点数が「68点、74点、81点、65点、77点」であった。平均点は何点か。", opts: ["72点", "73点", "74点", "75点"], ans: 2, exp: "合計365点 ÷ 5 = 73点。" },
+  { q: "濃度8%の食塩水200gと、濃度14%の食塩水300gを混ぜると、何%の食塩水ができるか。", opts: ["10.8%", "11.0%", "11.6%", "12.0%"], ans: 3, exp: "食塩の合計は 16g + 42g = 58g。58 ÷ 500 = 0.116（11.6%）。" },
+  { q: "男子4人、女子3人の計7人から3人の委員を選ぶとき、選び方は全部で何通りあるか。", opts: ["21通り", "35通り", "42通り", "210通り"], ans: 2, exp: "₇C₃ = (7×6×5)/(3×2×1) = 35通り。" },
+  { q: "初項3、公差4の等差数列において、第10番目の項の値はいくつか。", opts: ["35", "39", "40", "43"], ans: 2, exp: "3 + (10 - 1)×4 = 3 + 36 = 39。" },
+  { q: "1から100までの整数のうち、3の倍数または5の倍数であるものは全部で何個あるか。", opts: ["46個", "47個", "53個", "54個"], ans: 2, exp: "3の倍数33個 + 5の倍数20個 - 15の倍数6個 = 47個。" },
+  { q: "ある仕事をA1人ですると12日、B1人ですると24日かかる。2人で協力してすると何日かかるか。", opts: ["6日", "8日", "9日", "10日"], ans: 2, exp: "1日の仕事量は 1/12 + 1/24 = 3/24 = 1/8。よって8日かかる。" },
+  { q: "2直線 y = 2x + 1 と y = -x + 7 の交点の座標はどれか。", opts: ["(2, 5)", "(3, 4)", "(1, 3)", "(4, 3)"], ans: 1, exp: "2x + 1 = -x + 7 より 3x = 6 → x = 2, y = 5。" },
+  { q: "半径6cmの球の表面積として正しいものはどれか（円周率はπとする）。", opts: ["36π cm²", "72π cm²", "144π cm²", "288π cm²"], ans: 3, exp: "球の表面積は 4πr² = 4 × π × 36 = 144π cm²。" },
+  { q: "連続する3つの自然数の和が72であるとき、最も大きい自然数はいくつか。", opts: ["23", "24", "25", "26"], ans: 3, exp: "真ん中の数は 72 ÷ 3 = 24 なので、最も大きい数は25。" },
+  { q: "1枚120円のノートと1本80円の鉛筆を合わせて15個買い、代金の合計が1,480円だった。ノートは何枚買ったか。", opts: ["6枚", "7枚", "8枚", "9枚"], ans: 2, exp: "120x + 80(15 - x) = 1480 → 40x = 280 → x = 7枚。" },
+  { q: "log₂ 32 の値として正しいものはどれか。", opts: ["4", "5", "6", "16"], ans: 2, exp: "2⁵ = 32 なので log₂ 32 = 5。" },
+  { q: "直角三角形の直角をはさむ2辺の長さが 5cm と 12cm のとき、斜辺の長さは何cmか。", opts: ["13cm", "14cm", "15cm", "17cm"], ans: 1, exp: "三平方の定理より √(5² + 12²) = √169 = 13cm。" },
+  { q: "コインを3回投げるとき、少なくとも1回は表が出る確率はいくらか。", opts: ["3/8", "1/2", "3/4", "7/8"], ans: 4, exp: "すべて裏が出る確率 1/8 を1から引いて 1 - 1/8 = 7/8。" },
+  { q: "消費税10%込みの価格が3,850円である商品の、税抜き価格はいくらか。", opts: ["3,465円", "3,500円", "3,550円", "3,600円"], ans: 2, exp: "3850 ÷ 1.1 = 3500円。" },
+  { q: "データ「12, 18, 15, 24, 19, 30」の中央値（メジアン）はいくつか。", opts: ["18", "18.5", "19", "19.5"], ans: 2, exp: "小さい順に並べると 12, 15, 18, 19, 24, 30。中央2つの平均は (18+19)/2 = 18.5。" },
+  { q: "sin 30° + cos 60° の値として正しいものはどれか。", opts: ["0", "1/2", "1", "√3"], ans: 3, exp: "sin 30° = 1/2、cos 60° = 1/2 なので合計は 1。" }
+];
+
+const examData = JSON.parse(localStorage.getItem('generalExam1000') || '{"selections":{},"scores":{},"details":{}}');
+const container = document.getElementById('quiz-container');
+let html = `<div class="section-label">【数学問題】（問23〜問42・全20問・各8点）</div>`;
+mathQuestions.forEach((item, idx) => {
+  html += `<div class="q-box">
+    <div class="q-title">問${idx + 23}（数学${idx + 1}）：${item.q}</div>
+    <div class="options">
+      ${item.opts.map((opt, i) => `<label><input type="radio" name="q${idx}" value="${i + 1}"> ${i + 1}. ${opt}</label>`).join('')}
+    </div>
+  </div>`;
+});
+container.innerHTML = html;
+
+function submitSubject() {
+  let score = 0;
+  const records = [];
+  mathQuestions.forEach((item, idx) => {
+    const checked = document.querySelector(`input[name="q${idx}"]:checked`);
+    const userVal = checked ? Number(checked.value) : 0;
+    const isCorrect = (userVal === item.ans);
+    if (isCorrect) score += 8;
+    records.push({
+      qnum: idx + 23,
+      title: item.q,
+      userStr: userVal ? `${userVal}. ${item.opts[userVal - 1]}` : '未解答',
+      ansStr: `${item.ans}. ${item.opts[item.ans - 1]}`,
+      isCorrect,
+      exp: item.exp
+    });
+  });
+
+  examData.scores.suugaku = score;
+  examData.details.suugaku = { name: '数学', max: 160, score, records };
+  localStorage.setItem('generalExam1000', JSON.stringify(examData));
+  location.href = 'rika.html';
+}
+</script>
+</body>
+</html>

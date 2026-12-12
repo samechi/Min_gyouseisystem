@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="マイクラ行政" />
+  <title>行政ポータル | マイクラ市 オンライン行政窓口</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay">データを同期中...</div>
+
+<header>
+  <div class="inner">
+    <h1>
+      🏛️ マイクラ市 オンライン行政窓口
+      <span id="roleBadge" class="role-badge">読込中</span>
+    </h1>
+    <div class="user-controls">
+      <span id="userInfoText"></span>
+      <button type="button" class="btn btn-outline" onclick="reloadAllData()">🔄 更新</button>
+      <button type="button" class="btn btn-outline" onclick="logout()">ログアウト</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ロールに応じて動的に生成されるタブバー -->
+  <div id="mainTabs" class="nav-tabs"></div>
+
+  <!-- 各タブのコンテンツ描画領域 -->
+  <div id="tabContentArea"></div>
+</main>
+
+<!-- 共通・各ロール別機能モジュール -->
+<script src="js/config.js"></script>
+<script src="js/citizen.js"></script>
+<script src="js/staff.js"></script>
+<script src="js/mayor.js"></script>
+
+<script>
+  let CURRENT_USER = null;
+  let DB_CACHE = null;
+  let CURRENT_TAB = '';
+
+  const ROLE_CONFIG = {
+    citizen: {
+      label: '🟢 市民ポータル',
+      bodyClass: '',
+      tabs: [
+        { id: 'c_resident', label: '① 住民票', render: () => renderCitizenResident() },
+        { id: 'c_building', label: '② 建築届', render: () => renderCitizenBuilding() },
+        { id: 'c_land',     label: '③ 土地登記', render: () => renderCitizenLand() },
+        { id: 'c_commerce', label: '④ 開業・税務', render: () => renderCitizenCommerceTax() },
+        { id: 'c_infra',    label: '⑤ インフラ要望', render: () => renderCitizenInfra() },
+        { id: 'c_election', label: '⑥ 選挙・条例', render: () => renderCitizenElectionRules() }
+      ]
+    },
+    staff: {
+      label: '🔵 職員業務画面',
+      bodyClass: 'role-staff',
+      tabs: [
+        { id: 's_building', label: '📋 建築届審査', render: () => renderStaffBuilding() },
+        { id: 's_resident', label: '👥 住民台帳管理', render: () => renderStaffResident() },
+        { id: 's_land_tax', label: '💰 登記・税務確認', render: () => renderStaffLandTax() },
+        { id: 's_infra',    label: '🚧 インフラ対応', render: () => renderStaffInfra() },
+        { id: 'c_resident', label: '（個人）マイ住民票', render: () => renderCitizenResident() }
+      ]
+    },
+    mayor: {
+      label: '👑 市長決裁・管理画面',
+      bodyClass: 'role-mayor',
+      tabs: [
+        { id: 'm_admin',    label: '⚙️ 人事・アカウント管理', render: () => renderMayorAccounts() },
+        { id: 'm_policy',   label: '📜 選挙・条例・マップ発行', render: () => renderMayorPolicy() },
+        { id: 's_building', label: '📋 建築届決裁', render: () => renderStaffBuilding() },
+        { id: 's_land_tax', label: '💰 登記・補助金決裁', render: () => renderStaffLandTax() },
+        { id: 's_resident', label: '👥 全住民台帳', render: () => renderStaffResident() },
+        { id: 's_infra',    label: '🚧 インフラ案件', render: () => renderStaffInfra() }
+      ]
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    CURRENT_USER = getSession();
+    if (!CURRENT_USER) {
+      location.href = 'index.html';
+      return;
+    }
+
+    const rConf = ROLE_CONFIG[CURRENT_USER.role] || ROLE_CONFIG.citizen;
+    if (rConf.bodyClass) document.body.classList.add(rConf.bodyClass);
+    document.getElementById('roleBadge').textContent = rConf.label;
+    document.getElementById('userInfoText').textContent = `${CURRENT_USER.displayName} (${CURRENT_USER.userId})`;
+
+    buildTabs(rConf.tabs);
+    await reloadAllData();
+  });
+
+  function buildTabs(tabs) {
+    const tabBar = document.getElementById('mainTabs');
+    tabBar.innerHTML = tabs.map((t, idx) => `
+      <button type="button" class="nav-tab ${idx === 0 ? 'active' : ''}" data-tab="${t.id}" onclick="switchDashboardTab('${t.id}')">
+        ${t.label}
+      </button>
+    `).join('');
+    CURRENT_TAB = tabs[0].id;
+  }
+
+  function switchDashboardTab(tabId) {
+    CURRENT_TAB = tabId;
+    document.querySelectorAll('#mainTabs .nav-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    renderCurrentTab();
+  }
+
+  async function reloadAllData() {
+    try {
+      DB_CACHE = await callApi('GET_DASHBOARD_DATA', {
+        userId: CURRENT_USER.userId,
+        role: CURRENT_USER.role
+      });
+      renderCurrentTab();
+    } catch (err) {
+      alert('データ取得エラー: ' + err.message);
+    }
+  }
+
+  function renderCurrentTab() {
+    if (!DB_CACHE) return;
+    const rConf = ROLE_CONFIG[CURRENT_USER.role] || ROLE_CONFIG.citizen;
+    const tabObj = rConf.tabs.find(t => t.id === CURRENT_TAB) || rConf.tabs[0];
+    document.getElementById('tabContentArea').innerHTML = tabObj.render();
+  }
+
+  function statusPill(status) {
+    const s = String(status || '');
+    if (['承認済', '完了', '確認済', '交付済', '居住中', '営業中'].includes(s)) {
+      return `<span class="status-pill status-ok">${esc(s)}</span>`;
+    }
+    if (['差戻し', '転出済', '却下'].includes(s)) {
+      return `<span class="status-pill status-ng">${esc(s)}</span>`;
+    }
+    return `<span class="status-pill status-wait">${esc(s)}</span>`;
+  }
+</script>
+</body>
+</html>

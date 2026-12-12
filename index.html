@@ -1,115 +1,110 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>一般教養 総合学力試験（1000点満点） - TOP</title>
-  <style>
-    body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; background: #f0f4f8; color: #333; margin: 0; padding: 0; }
-    header { background: #0f172a; color: #fff; padding: 32px 20px; text-align: center; }
-    header h1 { margin: 0; font-size: 26px; }
-    header p { margin: 8px 0 0; color: #94a3b8; font-size: 14px; }
-    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
-    .box { background: #fff; padding: 25px 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 25px; }
-    h2 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; color: #0f172a; }
-    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
-    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
-    th { background: #f8fafc; }
-    .num { text-align: right; }
-    .select-group { margin: 18px 0; }
-    .select-group label.title { display: block; font-weight: bold; margin-bottom: 8px; color: #0f172a; }
-    .radio-row label { display: inline-block; margin: 4px 12px 4px 0; cursor: pointer; background: #f8fafc; padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 5px; }
-    .radio-row label:hover { background: #e2e8f0; }
-    .start-btn { display: block; width: 100%; background: #2563eb; color: #fff; border: none; padding: 16px; font-size: 18px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 25px; }
-    .start-btn:hover { background: #1d4ed8; }
-    .name-input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 16px; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="マイクラ行政" />
+  <title>ログイン | マイクラ市 オンライン行政窓口</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
+<div id="loadingOverlay" class="loading-overlay">通信中...</div>
+
 <header>
-  <h1>一般教養 総合学力試験（全125問・1000点満点）</h1>
-  <p>6科目連続受験システム（国語 → 数学 → 理科 → 社会 → 英語 → 情報処理Ⅰ）</p>
+  <div class="inner">
+    <h1>🏛️ マイクラ市 オンライン行政窓口</h1>
+    <span class="role-badge">e-Gov MC ポータル</span>
+  </div>
 </header>
 
-<div class="container">
-  <div class="box">
-    <h2>1. 試験概要・配点一覧（各科目20問以上・1問8点）</h2>
-    <p style="font-size:14px; line-height:1.6;">本試験は全6科目・合計125問（1問8点・1000点満点）で構成されています。指定された順番で全科目を連続受験し、最終科目（情報処理Ⅰ）の終了後に1000点満点の総合得点と全問解説が表示されます。</p>
-    <table>
-      <tr><th>受験順</th><th>科目名</th><th>出題構成</th><th class="num">問題数</th><th class="num">配点</th></tr>
-      <tr><td>第1科目</td><td>国語</td><td>共通（12問）＋ 選択文学（10問）</td><td class="num">22問</td><td class="num">176点</td></tr>
-      <tr><td>第2科目</td><td>数学</td><td>一般教養数学（20問）</td><td class="num">20問</td><td class="num">160点</td></tr>
-      <tr><td>第3科目</td><td>理科</td><td>共通（12問）＋ 選択理科（10問）</td><td class="num">22問</td><td class="num">176点</td></tr>
-      <tr><td>第4科目</td><td>社会</td><td>共通（11問）＋ 選択社会（10問）</td><td class="num">21問</td><td class="num">168点</td></tr>
-      <tr><td>第5科目</td><td>英語</td><td>文法・語彙・イディオム・読解（20問）</td><td class="num">20問</td><td class="num">160点</td></tr>
-      <tr><td>第6科目</td><td>情報処理Ⅰ</td><td>IT基礎・ネットワーク・セキュリティ（20問）</td><td class="num">20問</td><td class="num">160点</td></tr>
-      <tr><th colspan="3">合計</th><th class="num">125問</th><th class="num">1000点</th></tr>
-    </table>
+<div class="auth-container">
+  <div class="nav-tabs" style="margin-bottom:0; border-bottom:none;">
+    <button type="button" class="nav-tab active" onclick="showAuthBox('login', this)">ログイン</button>
+    <button type="button" class="nav-tab" onclick="showAuthBox('register', this)">新規登録</button>
+    <button type="button" class="nav-tab" onclick="showAuthBox('reset', this)">PW再設定</button>
   </div>
 
-  <div class="box">
-    <h2>2. 選択科目の指定</h2>
-    <p style="font-size:14px; color:#475569;">受験する選択分野をそれぞれ1つずつ選んで「試験を開始する」を押してください。</p>
+  <!-- 1. ログインフォーム -->
+  <div id="box-login" class="card" style="border-top-left-radius:0;">
+    <h2>システムログイン</h2>
+    <form onsubmit="handleLoginSubmit(event)">
+      <div class="form-group">
+        <label>ログインID（ユーザーID / MCID）</label>
+        <input type="text" id="loginUserId" placeholder="例: Steve_JP" autocomplete="username" autocapitalize="none" required />
+      </div>
+      <div class="form-group">
+        <label>パスワード</label>
+        <input type="password" id="loginPassword" placeholder="パスワードを入力" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">ログインする</button>
+    </form>
+  </div>
 
-    <div class="select-group">
-      <label class="title" for="candidate-name">受験者名</label>
-      <input id="candidate-name" class="name-input" type="text" maxlength="50" placeholder="氏名を入力してください">
-    </div>
+  <!-- 2. 新規登録フォーム -->
+  <div id="box-register" class="card" style="display:none;">
+    <h2>市民アカウント新規登録</h2>
+    <form onsubmit="handleRegisterSubmit(event)">
+      <div class="form-group">
+        <label>ユーザーID（MCID ※ログインIDになります）</label>
+        <input type="text" id="regUserId" placeholder="例: Steve_JP" autocapitalize="none" required />
+      </div>
+      <div class="form-group">
+        <label>表示名（住民票の名前）</label>
+        <input type="text" id="regDisplayName" placeholder="例: スティーブ" required />
+      </div>
+      <div class="form-group">
+        <label>パスワード</label>
+        <input type="password" id="regPassword" minlength="4" placeholder="4文字以上で設定" required />
+      </div>
+      <div class="form-group">
+        <label>秘密の質問（パスワード再設定用）</label>
+        <select id="regQuestion">
+          <option value="最初に建てた拠点のバイオームは？">最初に建てた拠点のバイオームは？</option>
+          <option value="一番好きなマイクラのブロックは？">一番好きなマイクラのブロックは？</option>
+          <option value="初めて飼ったペットの名前は？">初めて飼ったペットの名前は？</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>秘密の質問の答え</label>
+        <input type="text" id="regAnswer" placeholder="忘れない単語を入力" required />
+      </div>
+      <button type="submit" class="btn btn-accent btn-block">アカウントを登録する</button>
+    </form>
+  </div>
 
-    <div class="select-group">
-      <label class="title">【国語】選択分野（10問・80点分）</label>
-      <div class="radio-row">
-        <label><input type="radio" name="sel_kokugo" value="koten" checked> 古典文学</label>
-        <label><input type="radio" name="sel_kokugo" value="gendai"> 現代文学</label>
+  <!-- 3. パスワード再設定フォーム -->
+  <div id="box-reset" class="card" style="display:none;">
+    <h2>パスワードを忘れた場合</h2>
+    <div class="form-group">
+      <label>ユーザーID（MCID）</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="resetUserId" placeholder="登録済みのユーザーID" autocapitalize="none" />
+        <button type="button" class="btn btn-primary" onclick="fetchSecretQuestion()" style="white-space:nowrap;">質問を表示</button>
       </div>
     </div>
 
-    <div class="select-group">
-      <label class="title">【理科】選択分野（10問・80点分）</label>
-      <div class="radio-row">
-        <label><input type="radio" name="sel_rika" value="seibutsu" checked> 生物</label>
-        <label><input type="radio" name="sel_rika" value="butsuri"> 物理</label>
+    <form id="resetStep2Form" onsubmit="handleResetSubmit(event)" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+      <div class="form-group">
+        <label>登録された秘密の質問</label>
+        <div id="displaySecretQuestion" style="font-weight:bold; color:var(--primary); padding:8px; background:#f8fafc; border-radius:6px;"></div>
       </div>
-    </div>
-
-    <div class="select-group">
-      <label class="title">【社会】選択分野（10問・80点分）</label>
-      <div class="radio-row">
-        <label><input type="radio" name="sel_syakai" value="nihonshi" checked> 日本史</label>
-        <label><input type="radio" name="sel_syakai" value="seikei"> 政治経済</label>
-        <label><input type="radio" name="sel_syakai" value="sekaishi"> 世界史</label>
-        <label><input type="radio" name="sel_syakai" value="chiri"> 地理</label>
+      <div class="form-group">
+        <label>秘密の質問の答え</label>
+        <input type="text" id="resetAnswer" required />
       </div>
-    </div>
-
-    <button class="start-btn" onclick="startExam()">第1科目（国語）から試験を開始する</button>
+      <div class="form-group">
+        <label>新しいパスワード</label>
+        <input type="password" id="resetNewPassword" minlength="4" required />
+      </div>
+      <button type="submit" class="btn btn-warn btn-block">パスワードを更新する</button>
+    </form>
   </div>
 </div>
 
-<script src="kamokus/exam-common.js"></script>
-<script>
-function startExam() {
-  const candidateName = document.getElementById('candidate-name').value.trim();
-  if (!candidateName) {
-    alert('受験者名を入力してください。');
-    document.getElementById('candidate-name').focus();
-    return;
-  }
-
-  const kokugo = document.querySelector('input[name="sel_kokugo"]:checked').value;
-  const rika = document.querySelector('input[name="sel_rika"]:checked').value;
-  const syakai = document.querySelector('input[name="sel_syakai"]:checked').value;
-
-  const examData = {
-    selections: { kokugo, rika, syakai },
-    scores: {},
-    details: {}
-  };
-  localStorage.setItem('generalExam1000', JSON.stringify(examData));
-  ExamSession.start(candidateName);
-  location.href = 'kamokus/kokugo.html';
-}
-</script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
 </body>
 </html>

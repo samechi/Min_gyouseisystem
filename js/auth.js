@@ -2,7 +2,6 @@
  * ログイン・新規登録・パスワード再設定ロジック
  */
 window.addEventListener('DOMContentLoaded', () => {
-  // 既にログイン済みの場合はダッシュボードへ自動遷移
   if (getSession()) {
     location.href = 'dashboard.html';
   }
@@ -16,7 +15,6 @@ function showAuthBox(mode, btn) {
   });
 }
 
-// 1. ログイン実行
 async function handleLoginSubmit(e) {
   e.preventDefault();
   const userId = document.getElementById('loginUserId').value.trim();
@@ -31,7 +29,6 @@ async function handleLoginSubmit(e) {
   }
 }
 
-// 2. 新規登録実行
 async function handleRegisterSubmit(e) {
   e.preventDefault();
   const payload = {
@@ -45,14 +42,13 @@ async function handleRegisterSubmit(e) {
   try {
     const res = await callApi('REGISTER', payload);
     alert(res.message);
-    document.querySelector('.nav-tab').click(); // ログインタブへ戻す
+    document.querySelector('.nav-tab').click();
     document.getElementById('loginUserId').value = payload.userId;
   } catch (err) {
     alert('登録エラー: ' + err.message);
   }
 }
 
-// 3-A. 秘密の質問を取得
 async function fetchSecretQuestion() {
   const userId = document.getElementById('resetUserId').value.trim();
   if (!userId) return alert('ユーザーIDを入力してください。');
@@ -66,7 +62,6 @@ async function fetchSecretQuestion() {
   }
 }
 
-// 3-B. パスワード再設定実行
 async function handleResetSubmit(e) {
   e.preventDefault();
   const payload = {

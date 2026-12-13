@@ -1,9 +1,8 @@
 /**
- * 【職員画面モジュール】（市長画面からも共通利用）
+ * 【職員画面モジュール】（市長画面からも共通利用・選択削除対応版）
  * 建築届審査 / 住民台帳管理 / 登記・店舗・税務確認 / インフラ対応
  */
 
-// 建築届の審査・承認・差戻し
 function renderStaffBuilding() {
   return `
     <div class="card">
@@ -11,7 +10,7 @@ function renderStaffBuilding() {
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>ID</th><th>責任者</th><th>区分</th><th>範囲 / 高さ</th><th>予定地スクショ</th><th>状態</th><th>審査操作</th></tr>
+            <tr><th>ID</th><th>責任者</th><th>区分</th><th>範囲 / 高さ</th><th>予定地スクショ</th><th>状態</th><th>審査・削除操作</th></tr>
           </thead>
           <tbody>
             ${DB_CACHE.buildings.map(b => `
@@ -25,8 +24,9 @@ function renderStaffBuilding() {
                 <td>
                   <div style="display:flex; gap:4px; flex-wrap:wrap;">
                     <button class="btn btn-accent btn-sm" onclick="reviewBuilding('${esc(b['申請ID'])}', '承認済')">承認</button>
-                    <button class="btn btn-danger btn-sm" onclick="reviewBuilding('${esc(b['申請ID'])}', '差戻し')">差戻</button>
+                    <button class="btn btn-warn btn-sm" onclick="reviewBuilding('${esc(b['申請ID'])}', '差戻し')">差戻</button>
                     <button class="btn btn-primary btn-sm" onclick="reviewBuilding('${esc(b['申請ID'])}', '完了')">完了</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteRecordItem('建築届', '${esc(b['申請ID'])}', '${esc(b['建築責任者'])}の建築届')">削除</button>
                   </div>
                 </td>
               </tr>
@@ -42,7 +42,6 @@ async function reviewBuilding(id, newStatus) {
   const comment = prompt(`申請ID: ${id} を「${newStatus}」にします。\n審査コメント（任意）を入力してください：`, '');
   if (comment === null) return;
   try {
-    // 建築届シート: 8列目がステータス、9列目が審査コメント
     const res = await callApi('UPDATE_STATUS', {
       sheetName: '建築届',
       idColValue: id,
@@ -56,7 +55,6 @@ async function reviewBuilding(id, newStatus) {
   } catch (err) { alert(err.message); }
 }
 
-// 全住民台帳管理
 function renderStaffResident() {
   return `
     <div class="card">
@@ -84,7 +82,6 @@ function renderStaffResident() {
   `;
 }
 
-// 土地登記・開業届・税務/補助金確認
 function renderStaffLandTax() {
   return `
     <div class="card">
@@ -102,8 +99,11 @@ function renderStaffLandTax() {
                 <td>${esc(l['取引金額'])}G</td>
                 <td>${statusPill(l['ステータス'])}</td>
                 <td>
-                  <button class="btn btn-accent btn-sm" onclick="simpleUpdateStatus('土地登記簿', '${esc(l['土地ID'])}', 7, '登記完了')">完了</button>
-                  <button class="btn btn-danger btn-sm" onclick="simpleUpdateStatus('土地登記簿', '${esc(l['土地ID'])}', 7, '差戻し')">差戻</button>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button class="btn btn-accent btn-sm" onclick="simpleUpdateStatus('土地登記簿', '${esc(l['土地ID'])}', 7, '登記完了')">完了</button>
+                    <button class="btn btn-warn btn-sm" onclick="simpleUpdateStatus('土地登記簿', '${esc(l['土地ID'])}', 7, '差戻し')">差戻</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteRecordItem('土地登記簿', '${esc(l['土地ID'])}', '${esc(l['物件名称'])}')">削除</button>
+                  </div>
                 </td>
               </tr>
             `).join('') || '<tr><td colspan="7">登記申請はありません。</td></tr>'}
@@ -127,7 +127,10 @@ function renderStaffLandTax() {
                 <td>${esc(s['店舗座標'])}</td>
                 <td>${statusPill(s['営業ステータス'])}</td>
                 <td>
-                  <button class="btn btn-accent btn-sm" onclick="simpleUpdateStatus('商業_開業届', '${esc(s['店舗ID'])}', 7, '営業中')">営業認可</button>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button class="btn btn-accent btn-sm" onclick="simpleUpdateStatus('商業_開業届', '${esc(s['店舗ID'])}', 7, '営業中')">営業認可</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteRecordItem('商業_開業届', '${esc(s['店舗ID'])}', '${esc(s['屋号'])}')">削除</button>
+                  </div>
                 </td>
               </tr>
             `).join('') || '<tr><td colspan="7">開業届はありません。</td></tr>'}
@@ -151,9 +154,12 @@ function renderStaffLandTax() {
                 <td>${esc(t['金額'])}G</td>
                 <td>${statusPill(t['ステータス'])}</td>
                 <td>
-                  <button class="btn btn-accent btn-sm" onclick="approveTax('${esc(t['記録ID'])}', '${esc(t['種別'])}')">
-                    ${t['種別'] === '納税' ? '納付確認済' : '交付承認'}
-                  </button>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button class="btn btn-accent btn-sm" onclick="approveTax('${esc(t['記録ID'])}', '${esc(t['種別'])}')">
+                      ${t['種別'] === '納税' ? '納付確認済' : '交付承認'}
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteRecordItem('税務_補助金', '${esc(t['記録ID'])}', '${esc(t['項目名'])}')">削除</button>
+                  </div>
                 </td>
               </tr>
             `).join('') || '<tr><td colspan="7">税務・補助金データはありません。</td></tr>'}
@@ -188,7 +194,6 @@ async function approveTax(id, type) {
   } catch (err) { alert(err.message); }
 }
 
-// インフラ要望・空き家対応
 function renderStaffInfra() {
   return `
     <div class="card">
@@ -207,8 +212,11 @@ function renderStaffInfra() {
                 <td>${esc(inf['依頼者'])}</td>
                 <td>${statusPill(inf['ステータス'])}</td>
                 <td>
-                  <button class="btn btn-warn btn-sm" onclick="simpleUpdateStatus('インフラ_目安箱', '${esc(inf['案件ID'])}', 6, '対応中')">対応中</button>
-                  <button class="btn btn-accent btn-sm" onclick="simpleUpdateStatus('インフラ_目安箱', '${esc(inf['案件ID'])}', 6, '完了')">完了</button>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button class="btn btn-warn btn-sm" onclick="simpleUpdateStatus('インフラ_目安箱', '${esc(inf['案件ID'])}', 6, '対応中')">対応中</button>
+                    <button class="btn btn-accent btn-sm" onclick="simpleUpdateStatus('インフラ_目安箱', '${esc(inf['案件ID'])}', 6, '完了')">完了</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteRecordItem('インフラ_目安箱', '${esc(inf['案件ID'])}', '${esc(inf['種別'])}')">削除</button>
+                  </div>
                 </td>
               </tr>
             `).join('') || '<tr><td colspan="8">案件はありません。</td></tr>'}

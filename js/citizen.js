@@ -1,7 +1,25 @@
 /**
  * 【市民画面モジュール】
- * 住民票 / 建築届 / 土地登記 / 開業・税務 / インフラ要望 / 選挙・条例
+ * 住民票 / 建築届 / 土地登記 / 開業・税務 / インフラ要望 / 選挙・条例（本人削除対応版）
  */
+
+async function deleteRecordItem(sheetName, id, label = '') {
+  if (!confirm(`${label ? `「${label}」` : `ID: ${id}`} を本当に削除しますか？\n（この操作は取り消せません）`)) {
+    return;
+  }
+  try {
+    const res = await callApi('DELETE_RECORD', {
+      sheetName,
+      idColValue: id,
+      requestUserId: CURRENT_USER.userId,
+      requestRole: CURRENT_USER.role
+    });
+    alert(res.message);
+    await reloadAllData();
+  } catch (err) {
+    alert('削除エラー: ' + err.message);
+  }
+}
 
 // ① 住民票
 function renderCitizenResident() {
@@ -124,7 +142,7 @@ function renderCitizenBuilding() {
       <h2>自分の建築届 申請履歴</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>区分</th><th>範囲</th><th>期間</th><th>予定地画像</th><th>状態</th><th>審査コメント</th></tr></thead>
+          <thead><tr><th>ID</th><th>区分</th><th>範囲</th><th>期間</th><th>予定地画像</th><th>状態</th><th>審査コメント</th><th>操作</th></tr></thead>
           <tbody>
             ${myList.length ? myList.map(b => `
               <tr>
@@ -135,8 +153,11 @@ function renderCitizenBuilding() {
                 <td>${b['予定地画像URL']?.startsWith('http') ? `<a href="${esc(b['予定地画像URL'])}" target="_blank">画像を開く</a>` : '-'}</td>
                 <td>${statusPill(b['ステータス'])}</td>
                 <td>${esc(b['審査コメント'] || '-')}</td>
+                <td>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecordItem('建築届', '${esc(b['申請ID'])}', '${esc(b['建築区分'])}')">削除</button>
+                </td>
               </tr>
-            `).join('') : '<tr><td colspan="7">申請履歴はありません。</td></tr>'}
+            `).join('') : '<tr><td colspan="8">申請履歴はありません。</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -202,18 +223,22 @@ function renderCitizenLand() {
       <h2>登記簿一覧</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>土地ID</th><th>物件名称</th><th>現所有者</th><th>新所有者</th><th>座標範囲</th><th>状態</th></tr></thead>
+          <thead><tr><th>土地ID</th><th>物件名称</th><th>現所有者</th><th>新所有者</th><th>座標範囲</th><th>状態</th><th>操作</th></tr></thead>
           <tbody>
-            ${DB_CACHE.lands.map(l => `
-              <tr>
-                <td>${esc(l['土地ID'])}</td>
-                <td>${esc(l['物件名称'])}</td>
-                <td>${esc(l['現所有者'])}</td>
-                <td>${esc(l['新所有者'])}</td>
-                <td>${esc(l['対象座標範囲'])}</td>
-                <td>${statusPill(l['ステータス'])}</td>
-              </tr>
-            `).join('') || '<tr><td colspan="6">登記データがありません。</td></tr>'}
+            ${DB_CACHE.lands.map(l => {
+              const isMine = String(l['登録者']).toLowerCase() === CURRENT_USER.userId.toLowerCase();
+              return `
+                <tr>
+                  <td>${esc(l['土地ID'])}</td>
+                  <td>${esc(l['物件名称'])}</td>
+                  <td>${esc(l['現所有者'])}</td>
+                  <td>${esc(l['新所有者'])}</td>
+                  <td>${esc(l['対象座標範囲'])}</td>
+                  <td>${statusPill(l['ステータス'])}</td>
+                  <td>${isMine ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteRecordItem('土地登記簿', '${esc(l['土地ID'])}', '${esc(l['物件名称'])}')">削除</button>` : '-'}</td>
+                </tr>
+              `;
+            }).join('') || '<tr><td colspan="7">登記データがありません。</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -241,6 +266,9 @@ async function submitCitizenLand(e) {
 // ④ 開業届・店舗一覧・納税/補助金
 function renderCitizenCommerceTax() {
   const openShops = DB_CACHE.shops.filter(s => s['営業ステータス'] === '営業中');
+  const myShops = DB_CACHE.shops.filter(s => String(s['代表者ID']).toLowerCase() === CURRENT_USER.userId.toLowerCase());
+  const myTaxes = DB_CACHE.taxes.filter(t => String(t['対象ユーザーID']).toLowerCase() === CURRENT_USER.userId.toLowerCase());
+
   return `
     <div class="grid-2">
       <div class="card">
@@ -297,6 +325,34 @@ function renderCitizenCommerceTax() {
     </div>
 
     <div class="card">
+      <h2>自分の登録店舗・納税/補助金履歴</h2>
+      <div class="table-wrap" style="margin-bottom:14px;">
+        <table>
+          <thead><tr><th>種別</th><th>名称・項目</th><th>詳細・金額</th><th>状態</th><th>操作</th></tr></thead>
+          <tbody>
+            ${myShops.map(s => `
+              <tr>
+                <td>店舗</td>
+                <td>${esc(s['屋号'])}</td>
+                <td>${esc(s['業種'])} (${esc(s['店舗座標'])})</td>
+                <td>${statusPill(s['営業ステータス'])}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteRecordItem('商業_開業届', '${esc(s['店舗ID'])}', '${esc(s['屋号'])}')">廃業・削除</button></td>
+              </tr>
+            `).join('')}
+            ${myTaxes.map(t => `
+              <tr>
+                <td>${esc(t['種別'])}</td>
+                <td>${esc(t['項目名'])}</td>
+                <td>${esc(t['金額'])}G</td>
+                <td>${statusPill(t['ステータス'])}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteRecordItem('税務_補助金', '${esc(t['記録ID'])}', '${esc(t['項目名'])}')">削除</button></td>
+              </tr>
+            `).join('')}
+            ${(!myShops.length && !myTaxes.length) ? '<tr><td colspan="5">自分の履歴はありません。</td></tr>' : ''}
+          </tbody>
+        </table>
+      </div>
+
       <h2>商店街・公認店舗一覧</h2>
       <div class="table-wrap">
         <table>
@@ -351,6 +407,7 @@ async function submitCitizenTaxSubsidy(e) {
 
 // ⑤ インフラ要望・空き家通報
 function renderCitizenInfra() {
+  const myInfras = DB_CACHE.infras.filter(inf => String(inf['依頼者']).toLowerCase() === CURRENT_USER.userId.toLowerCase());
   return `
     <div class="card">
       <h2>🚧 インフラ整備要望・空き家報告（目安箱）</h2>
@@ -380,6 +437,27 @@ function renderCitizenInfra() {
         </div>
         <button type="submit" class="btn btn-primary btn-block">要望・報告を送信する</button>
       </form>
+    </div>
+
+    <div class="card">
+      <h2>自分が送信したインフラ要望・報告履歴</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>案件ID</th><th>種別</th><th>座標</th><th>詳細内容</th><th>状態</th><th>操作</th></tr></thead>
+          <tbody>
+            ${myInfras.length ? myInfras.map(inf => `
+              <tr>
+                <td>${esc(inf['案件ID'])}</td>
+                <td>${esc(inf['種別'])}</td>
+                <td>${esc(inf['対象座標'])}</td>
+                <td>${esc(inf['詳細内容'])}</td>
+                <td>${statusPill(inf['ステータス'])}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteRecordItem('インフラ_目安箱', '${esc(inf['案件ID'])}', '${esc(inf['種別'])}')">削除</button></td>
+              </tr>
+            `).join('') : '<tr><td colspan="6">送信履歴はありません。</td></tr>'}
+          </tbody>
+        </table>
+      </div>
     </div>
   `;
 }

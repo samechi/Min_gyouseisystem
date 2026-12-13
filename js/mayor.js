@@ -1,9 +1,8 @@
 /**
- * 【市長専用画面モジュール】
- * 職員任命・アカウント強制PWリセット / 選挙立ち上げ・開票集計 / 条例・マップ発行
+ * 【市長専用画面モジュール】（選挙・条例・マップ削除対応版）
+ * 職員任命・アカウント強制PWリセット / 選挙立ち上げ・開票集計 / 条例・マップ発行＆削除
  */
 
-// 人事・アカウント管理
 function renderMayorAccounts() {
   return `
     <div class="card">
@@ -60,10 +59,10 @@ async function forceResetUserPw(targetUserId) {
   } catch (err) { alert(err.message); }
 }
 
-// 選挙立ち上げ・開票集計・条例発行
 function renderMayorPolicy() {
   const elections = DB_CACHE.electionsRules.filter(x => x['区分'] === '選挙募集');
   const votes = DB_CACHE.electionsRules.filter(x => x['区分'] === '投票');
+  const publishedItems = DB_CACHE.electionsRules.filter(x => x['区分'] !== '投票');
 
   return `
     <div class="card">
@@ -110,6 +109,29 @@ function renderMayorPolicy() {
           </div>
         `;
       }).join('') : '<p>立ち上げ済みの選挙はありません。</p>'}
+    </div>
+
+    <div class="card">
+      <h2>🗂️ 公開中の選挙・条例・マップ一覧（削除管理）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>区分</th><th>タイトル</th><th>内容 / 選択肢</th><th>公開日時</th><th>操作</th></tr></thead>
+          <tbody>
+            ${publishedItems.map(item => `
+              <tr>
+                <td>${esc(item['レコードID'])}</td>
+                <td>${statusPill(item['区分'])}</td>
+                <td><strong>${esc(item['タイトル_対象'])}</strong></td>
+                <td>${esc(item['内容_投票先'])}</td>
+                <td>${esc(item['日時'])}</td>
+                <td>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecordItem('選挙_条例', '${esc(item['レコードID'])}', '${esc(item['タイトル_対象'])}')">削除</button>
+                </td>
+              </tr>
+            `).join('') || '<tr><td colspan="6">公開中の項目はありません。</td></tr>'}
+          </tbody>
+        </table>
+      </div>
     </div>
   `;
 }

@@ -11,13 +11,11 @@
   --border: #d1d5db;
 }
 
-/* 職員テーマ（ティールグリーン） */
 body.role-staff {
   --primary: #0e6251;
   --primary-light: #148f77;
 }
 
-/* 市長テーマ（ロイヤルネイビー＆ゴールド） */
 body.role-mayor {
   --primary: #4a235a;
   --primary-light: #6c3483;
@@ -38,7 +36,6 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 32px);
 }
 
-/* ヘッダー */
 header {
   background: var(--primary);
   color: #fff;
@@ -78,7 +75,6 @@ header h1 {
   font-size: 0.88rem;
 }
 
-/* メインコンテナ */
 main {
   max-width: 1100px;
   margin: 20px auto;
@@ -90,7 +86,6 @@ main {
   padding: 0 16px;
 }
 
-/* カード・パネル */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -113,7 +108,6 @@ main {
   margin: 18px 0 10px;
 }
 
-/* iPad Safari自動ズーム防止（16px以上・タップ領域48px以上） */
 input, select, textarea {
   width: 100%;
   min-height: 46px;
@@ -148,7 +142,6 @@ input:focus, select:focus, textarea:focus {
   gap: 8px;
 }
 
-/* ボタン類 */
 .btn {
   min-height: 46px;
   padding: 10px 18px;
@@ -170,7 +163,6 @@ input:focus, select:focus, textarea:focus {
 .btn-outline { background: transparent; border: 1px solid #fff; color: #fff; min-height: 36px; padding: 4px 12px; font-size: 0.85rem; }
 .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
 
-/* ナビゲーションタブ（横スクロール対応） */
 .nav-tabs {
   display: flex;
   gap: 6px;
@@ -196,7 +188,6 @@ input:focus, select:focus, textarea:focus {
   color: #fff;
 }
 
-/* テーブル（横スクロールラップ） */
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);
@@ -219,7 +210,6 @@ th {
   white-space: nowrap;
 }
 
-/* ステータスバッジ */
 .status-pill {
   display: inline-block;
   padding: 2px 8px;
@@ -232,7 +222,6 @@ th {
 .status-wait { background: #fcf3cf; color: #7d6608; }
 .status-ng { background: #fadbd8; color: #78281f; }
 
-/* ローディングオーバーレイ */
 .loading-overlay {
   display: none;
   position: fixed;

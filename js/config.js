@@ -2,12 +2,10 @@
  * 共通設定・API通信・セッション管理モジュール
  */
 const CONFIG = {
-  // ★ここにGASをウェブアプリとしてデプロイした際のURLを貼り付けてください
-  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbwufkyTfcvrxOODOXTpzNncRqLOBMFgqkNod3wwP29SFWUPgztJSgjm9CxFS5K3buQM/exec',
+  GAS_API_URL: 'https://script.google.com/macros/s/あなたのデプロイID/exec',
   SESSION_KEY: 'mc_gov_session_v1'
 };
 
-// GASへPOST送信する共通関数（CORS回避のため text/plain で送信）
 async function callApi(action, payload = {}) {
   setLoading(true);
   try {
@@ -26,7 +24,6 @@ async function callApi(action, payload = {}) {
   }
 }
 
-// ローディング表示切り替え
 function setLoading(isLoading) {
   const el = document.getElementById('loadingOverlay');
   if (!el) return;
@@ -34,7 +31,6 @@ function setLoading(isLoading) {
   else el.classList.remove('show');
 }
 
-// セッション保存・取得・破棄
 function saveSession(userObj) {
   sessionStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(userObj));
 }
@@ -49,7 +45,6 @@ function logout() {
   location.href = 'index.html';
 }
 
-// iPadの重いスクリーンショットを送信前に自動リサイズ＆JPEG圧縮する関数
 function compressImageFile(file, maxWidth = 1280, quality = 0.8) {
   return new Promise((resolve, reject) => {
     if (!file) return resolve('');
@@ -78,7 +73,6 @@ function compressImageFile(file, maxWidth = 1280, quality = 0.8) {
   });
 }
 
-// XSS対策用HTMLエスケープ
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')

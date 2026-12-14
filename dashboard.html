@@ -28,14 +28,10 @@
 </header>
 
 <main>
-  <!-- ロールに応じて動的に生成されるタブバー -->
   <div id="mainTabs" class="nav-tabs"></div>
-
-  <!-- 各タブのコンテンツ描画領域 -->
   <div id="tabContentArea"></div>
 </main>
 
-<!-- 共通・各ロール別機能モジュール -->
 <script src="js/config.js"></script>
 <script src="js/citizen.js"></script>
 <script src="js/staff.js"></script>
@@ -139,7 +135,7 @@
 
   function statusPill(status) {
     const s = String(status || '');
-    if (['承認済', '完了', '確認済', '交付済', '居住中', '営業中'].includes(s)) {
+    if (['承認済', '完了', '確認済', '交付済', '居住中', '営業中', '登記完了'].includes(s)) {
       return `<span class="status-pill status-ok">${esc(s)}</span>`;
     }
     if (['差戻し', '転出済', '却下'].includes(s)) {

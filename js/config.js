@@ -2,7 +2,7 @@
  * 共通設定・API通信・セッション管理モジュール
  */
 const CONFIG = {
-  GAS_API_URL: 'https://script.google.com/macros/s/あなたのデプロイID/exec',
+  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbwufkyTfcvrxOODOXTpzNncRqLOBMFgqkNod3wwP29SFWUPgztJSgjm9CxFS5K3buQM/exec',
   SESSION_KEY: 'mc_gov_session_v1'
 };
 

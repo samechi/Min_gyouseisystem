@@ -1,6 +1,6 @@
 /**
- * 【職員画面モジュール】（市長画面からも共通利用・選択削除対応版）
- * 建築届審査 / 住民台帳管理 / 登記・店舗・税務確認 / インフラ対応
+ * 【職員画面モジュール】（市長画面からも共通利用・選択削除＆住民台帳編集対応版）
+ * 建築届審査 / 住民台帳管理（編集可） / 登記・店舗・税務確認 / インフラ対応
  */
 
 function renderStaffBuilding() {
@@ -57,11 +57,62 @@ async function reviewBuilding(id, newStatus) {
 
 function renderStaffResident() {
   return `
+    <div id="residentEditCard" class="card" style="display:none; border:2px solid var(--primary);">
+      <h2>✏️ 住民票の代理編集（職員・市長権限）</h2>
+      <form onsubmit="submitStaffResidentEdit(event)">
+        <input type="hidden" id="editResRegId" name="regId" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label>登録ID / ユーザーID</label>
+            <input type="text" id="editResIdDisplay" readonly style="background:#f1f5f9;" />
+          </div>
+          <div class="form-group">
+            <label>氏名（住民票表示名）</label>
+            <input type="text" id="editResName" name="name" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>所属地区</label>
+            <select id="editResDistrict" name="district">
+              <option value="中央区">中央区</option>
+              <option value="北区">北区</option>
+              <option value="南区">南区</option>
+              <option value="東区">東区</option>
+              <option value="臨海区">臨海区</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>居住地座標（X, Z）</label>
+            <input type="text" id="editResCoords" name="coords" placeholder="例: 120, -340" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>役職・職業（役職付与など）</label>
+            <input type="text" id="editResJob" name="job" required />
+          </div>
+          <div class="form-group">
+            <label>在籍ステータス</label>
+            <select id="editResStatus" name="status">
+              <option value="居住中">居住中</option>
+              <option value="休止中">休止中</option>
+              <option value="転出済">転出済</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-accent" style="flex:1;">変更内容を保存する</button>
+          <button type="button" class="btn btn-danger" onclick="closeResidentEditCard()">キャンセル</button>
+        </div>
+      </form>
+    </div>
+
     <div class="card">
       <h2>👥 全市民 住民基本台帳</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>登録ID</th><th>ユーザーID</th><th>名前</th><th>地区</th><th>居住座標</th><th>役職</th><th>状況</th><th>更新日</th></tr></thead>
+          <thead><tr><th>登録ID</th><th>ユーザーID</th><th>名前</th><th>地区</th><th>居住座標</th><th>役職</th><th>状況</th><th>更新日</th><th>操作</th></tr></thead>
           <tbody>
             ${DB_CACHE.residents.map(r => `
               <tr>
@@ -73,13 +124,59 @@ function renderStaffResident() {
                 <td>${esc(r['役職'])}</td>
                 <td>${statusPill(r['在籍状況'])}</td>
                 <td>${esc(r['更新日'])}</td>
+                <td>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openResidentEditCard('${esc(r['登録ID'])}')">編集</button>
+                </td>
               </tr>
-            `).join('') || '<tr><td colspan="8">住民データがありません。</td></tr>'}
+            `).join('') || '<tr><td colspan="9">住民データがありません。</td></tr>'}
           </tbody>
         </table>
       </div>
     </div>
   `;
+}
+
+function openResidentEditCard(regId) {
+  const target = DB_CACHE.residents.find(r => String(r['登録ID']) === String(regId));
+  if (!target) return alert('対象の住民データが見つかりません。');
+
+  document.getElementById('editResRegId').value = target['登録ID'];
+  document.getElementById('editResIdDisplay').value = `${target['登録ID']} (${target['ユーザーID']})`;
+  document.getElementById('editResName').value = target['名前'] || '';
+  document.getElementById('editResDistrict').value = target['所属地区'] || '中央区';
+  document.getElementById('editResCoords').value = target['居住地座標'] || '';
+  document.getElementById('editResJob').value = target['役職'] || '市民';
+  document.getElementById('editResStatus').value = target['在籍状況'] || '居住中';
+
+  const card = document.getElementById('residentEditCard');
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeResidentEditCard() {
+  const card = document.getElementById('residentEditCard');
+  if (card) card.style.display = 'none';
+}
+
+async function submitStaffResidentEdit(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try {
+    const res = await callApi('UPDATE_RESIDENT_ADMIN', {
+      regId: fd.get('regId'),
+      name: fd.get('name'),
+      district: fd.get('district'),
+      coords: fd.get('coords'),
+      job: fd.get('job'),
+      status: fd.get('status'),
+      updater: CURRENT_USER.userId
+    });
+    alert(res.message);
+    closeResidentEditCard();
+    await reloadAllData();
+  } catch (err) {
+    alert('更新エラー: ' + err.message);
+  }
 }
 
 function renderStaffLandTax() {
